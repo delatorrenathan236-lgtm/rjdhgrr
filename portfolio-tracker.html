@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nathan's Portfolio - Trading & Business Tracker</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0e27;
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+
+        /* Header & Navigation */
+        header {
+            background: linear-gradient(135deg, #1a1f3a 0%, #16213e 100%);
+            border-bottom: 1px solid #2a3f5f;
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #00d4ff 0%, #7b2cbf 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 1px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-tab {
+            padding: 10px 20px;
+            background: transparent;
+            border: none;
+            color: #a0a0a0;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .nav-tab:hover {
+            color: #00d4ff;
+        }
+
+        .nav-tab.active {
+            color: #00d4ff;
+            border-bottom-color: #00d4ff;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.4s ease-in;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards */
+        .card {
+            background: linear-gradient(135deg, #1a1f3a 0%, #16213e 100%);
+            border: 1px solid #2a3f5f;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s;
+        }
+
+        .card:hover {
+            border-color: #00d4ff;
+            box-shadow: 0 8px 40px rgba(0, 212, 255, 0.1);
+        }
+
+        .card h2 {
+            font-size: 20px;
+            margin-bottom: 20px;
+            color: #00d4ff;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Dashboard Metrics */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .metric {
+            background: linear-gradient(135deg, #0f3460 0%, #1a1f3a 100%);
+            border: 1px solid #2a3f5f;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .metric-label {
+            font-size: 12px;
+            color: #7b8899;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+        }
+
+        .metric-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #00d4ff;
+        }
+
+        .metric.positive .metric-value {
+            color: #00ff88;
+        }
+
+        .metric.negative .metric-value {
+            color: #ff6b6b;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #a0a0a0;
+            font-weight: 500;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            background: #0a0e27;
+            border: 1px solid #2a3f5f;
+            border-radius: 8px;
+            color: #e0e0e0;
+            font-family: inherit;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #00d4ff;
+            box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.1);
+            background: #121933;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        button {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #00d4ff 0%, #7b2cbf 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 12px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 212, 255, 0.3);
+        }
+
+        /* Lists */
+        .entry {
+            background: #0a0e27;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border-left: 4px solid #00d4ff;
+            border: 1px solid #2a3f5f;
+            border-left: 4px solid #00d4ff;
+        }
+
+        .entry-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .entry-date {
+            font-size: 12px;
+            color: #7b8899;
+            text-transform: uppercase;
+        }
+
+        .entry-amount {
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .entry-amount.profit {
+            color: #00ff88;
+        }
+
+        .entry-amount.loss {
+            color: #ff6b6b;
+        }
+
+        .entry-text {
+            color: #c0c0c0;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .delete-btn {
+            background: #ff6b6b;
+            padding: 6px 12px;
+            font-size: 11px;
+            margin-top: 10px;
+        }
+
+        .delete-btn:hover {
+            background: #ee5a52;
+        }
+
+        /* Grid Layouts */
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 1024px) {
+            .two-col {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-top: 20px;
+        }
+
+        /* Goals */
+        .goal-item {
+            background: #0a0e27;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border: 1px solid #2a3f5f;
+            border-left: 4px solid #7b2cbf;
+        }
+
+        .goal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .goal-title {
+            font-weight: 600;
+            color: #00d4ff;
+            font-size: 16px;
+        }
+
+        .goal-status {
+            padding: 4px 12px;
+            background: #0f3460;
+            color: #00d4ff;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .progress-bar {
+            background: #0f3460;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 12px 0;
+            border: 1px solid #2a3f5f;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #00d4ff 0%, #7b2cbf 100%);
+            height: 100%;
+            transition: width 0.3s;
+        }
+
+        .empty {
+            text-align: center;
+            color: #5a5a5a;
+            padding: 40px 20px;
+            font-size: 14px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .nav-tabs {
+                justify-content: center;
+            }
+
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-content">
+            <div class="logo">💼 NATHAN'S PORTFOLIO</div>
+            <div class="nav-tabs">
+                <button class="nav-tab active" data-section="trading">📈 Trading</button>
+                <button class="nav-tab" data-section="business">💰 Business</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+
+        <!-- ============ TRADING SECTION ============ -->
+        <section id="trading" class="section active">
+
+            <!-- Trading Dashboard -->
+            <div class="dashboard">
+                <div class="metric">
+                    <div class="metric-label">Total Trades</div>
+                    <div class="metric-value" id="totalTrades">0</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">Win Rate</div>
+                    <div class="metric-value" id="winRate">0%</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">Total P&L</div>
+                    <div class="metric-value" id="totalPL">$0</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">Best Trade</div>
+                    <div class="metric-value" id="bestTrade">$0</div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="two-col">
+                <div class="card">
+                    <h2>P&L by Month</h2>
+                    <div class="chart-container">
+                        <canvas id="tradingMonthChart"></canvas>
+                    </div>
+                </div>
+                <div class="card">
+                    <h2>Win Rate Trend</h2>
+                    <div class="chart-container">
+                        <canvas id="winRateChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trade Logger -->
+            <div class="card">
+                <h2>Log a Trade</h2>
+                <div class="two-col">
+                    <div>
+                        <div class="form-group">
+                            <label>Date</label>
+                            <input type="date" id="tradeDate">
+                        </div>
+                        <div class="form-group">
+                            <label>Symbol/Ticker</label>
+                            <input type="text" id="tradeSymbol" placeholder="e.g., AAPL, BTC">
+                        </div>
+                        <div class="form-group">
+                            <label>Entry Price</label>
+                            <input type="number" id="tradeEntry" step="0.01" placeholder="0.00">
+                        </div>
+                    </div>
+                    <div>
+                        <div class="form-group">
+                            <label>Exit Price</label>
+                            <input type="number" id="tradeExit" step="0.01" placeholder="0.00">
+                        </div>
+                        <div class="form-group">
+                            <label>Quantity</label>
+                            <input type="number" id="tradeQty" step="0.01" placeholder="1">
+                        </div>
+                        <div class="form-group">
+                            <label>Type</label>
+                            <select id="tradeType">
+                                <option>Long</option>
+                                <option>Short</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Notes</label>
+                    <textarea id="tradeNotes" placeholder="Strategy, setup, what worked, what didn't..."></textarea>
+                </div>
+                <button onclick="addTrade()">Log Trade</button>
+            </div>
+
+            <!-- Trades History -->
+            <div class="card">
+                <h2>Trade History</h2>
+                <div id="tradesList"></div>
+            </div>
+
+            <!-- Trading Journal -->
+            <div class="card">
+                <h2>Trading Journal</h2>
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="tradingJournalDate">
+                </div>
+                <div class="form-group">
+                    <label>Entry</label>
+                    <textarea id="tradingJournalText" placeholder="Daily reflections, what you learned, market observations..."></textarea>
+                </div>
+                <button onclick="addTradingJournal()">Save Journal Entry</button>
+
+                <div style="margin-top: 30px;" id="tradingJournalList"></div>
+            </div>
+
+            <!-- Trading Goals -->
+            <div class="card">
+                <h2>Trading Goals</h2>
+                <div class="form-group">
+                    <label>Goal</label>
+                    <input type="text" id="tradingGoalTitle" placeholder="e.g., Achieve 60% win rate">
+                </div>
+                <div class="two-col">
+                    <div class="form-group">
+                        <label>Start Date</label>
+                        <input type="date" id="tradingGoalStart">
+                    </div>
+                    <div class="form-group">
+                        <label>Target Date</label>
+                        <input type="date" id="tradingGoalDate">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Progress (%)</label>
+                    <input type="number" id="tradingGoalProgress" min="0" max="100" value="0">
+                </div>
+                <div class="form-group">
+                    <label>Notes</label>
+                    <textarea id="tradingGoalNotes" placeholder="How will you achieve this?"></textarea>
+                </div>
+                <button onclick="addTradingGoal()">Add Goal</button>
+
+                <div style="margin-top: 30px;" id="tradingGoalsList"></div>
+            </div>
+
+        </section>
+
+        <!-- ============ BUSINESS SECTION ============ -->
+        <section id="business" class="section">
+
+            <!-- Business Dashboard -->
+            <div class="dashboard">
+                <div class="metric">
+                    <div class="metric-label">This Month Revenue</div>
+                    <div class="metric-value" id="monthRevenue">$0</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">Total Jobs</div>
+                    <div class="metric-value" id="totalJobs">0</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">Avg Job Value</div>
+                    <div class="metric-value" id="avgJobValue">$0</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">Active Goals</div>
+                    <div class="metric-value" id="activeGoals">0</div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="two-col">
+                <div class="card">
+                    <h2>Sales This Month</h2>
+                    <div class="chart-container">
+                        <canvas id="monthChart"></canvas>
+                    </div>
+                </div>
+                <div class="card">
+                    <h2>Weekly Sales</h2>
+                    <div class="chart-container">
+                        <canvas id="weekChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sales Tracker -->
+            <div class="card">
+                <h2>Log a Sale</h2>
+                <div class="two-col">
+                    <div>
+                        <div class="form-group">
+                            <label>Date</label>
+                            <input type="date" id="saleDate">
+                        </div>
+                        <div class="form-group">
+                            <label>Service</label>
+                            <input type="text" id="saleService" placeholder="e.g., Window Cleaning">
+                        </div>
+                    </div>
+                    <div>
+                        <div class="form-group">
+                            <label>Amount ($)</label>
+                            <input type="number" id="saleAmount" placeholder="500" step="0.01">
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Notes</label>
+                    <textarea id="saleNotes" placeholder="Client details, what worked..."></textarea>
+                </div>
+                <button onclick="addSale()">Log Sale</button>
+            </div>
+
+            <!-- Sales History -->
+            <div class="card">
+                <h2>Sales History</h2>
+                <div id="salesList"></div>
+            </div>
+
+            <!-- Business Journal -->
+            <div class="card">
+                <h2>Business Journal</h2>
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="businessJournalDate">
+                </div>
+                <div class="form-group">
+                    <label>Entry</label>
+                    <textarea id="businessJournalText" placeholder="Daily wins, challenges, learnings..."></textarea>
+                </div>
+                <button onclick="addBusinessJournal()">Save Entry</button>
+
+                <div style="margin-top: 30px;" id="businessJournalList"></div>
+            </div>
+
+            <!-- Business Goals -->
+            <div class="card">
+                <h2>Business Goals</h2>
+                <div class="form-group">
+                    <label>Goal</label>
+                    <input type="text" id="businessGoalTitle" placeholder="e.g., Hit $50K revenue">
+                </div>
+                <div class="two-col">
+                    <div class="form-group">
+                        <label>Start Date</label>
+                        <input type="date" id="businessGoalStart">
+                    </div>
+                    <div class="form-group">
+                        <label>Target Date</label>
+                        <input type="date" id="businessGoalDate">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="businessGoalStatus">
+                        <option>Not Started</option>
+                        <option>In Progress</option>
+                        <option>On Track</option>
+                        <option>At Risk</option>
+                        <option>Complete</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Progress (%)</label>
+                    <input type="number" id="businessGoalProgress" min="0" max="100" value="0">
+                </div>
+                <div class="form-group">
+                    <label>Notes</label>
+                    <textarea id="businessGoalNotes" placeholder="How will you achieve this?"></textarea>
+                </div>
+                <button onclick="addBusinessGoal()">Add Goal</button>
+
+                <div style="margin-top: 30px;" id="businessGoalsList"></div>
+            </div>
+
+        </section>
+
+    </div>
+
+    <script>
+        // Data Management
+        const DB = {
+            trades: [],
+            tradingJournal: [],
+            tradingGoals: [],
+            sales: [],
+            businessJournal: [],
+            businessGoals: []
+        };
+
+        function loadData() {
+            const stored = localStorage.getItem('portfolioTrackerDB');
+            if (stored) {
+                Object.assign(DB, JSON.parse(stored));
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('portfolioTrackerDB', JSON.stringify(DB));
+            updateAllDashboards();
+            renderTrades();
+            renderTradingJournal();
+            renderTradingGoals();
+            renderSales();
+            renderBusinessJournal();
+            renderBusinessGoals();
+        }
+
+        // Navigation
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', (e) => {
+                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                e.target.classList.add('active');
+                const section = e.target.dataset.section;
+                document.getElementById(section).classList.add('active');
+                setTimeout(updateAllDashboards, 100);
+            });
+        });
+
+        // Set default dates
+        document.getElementById('tradeDate').valueAsDate = new Date();
+        document.getElementById('tradingJournalDate').valueAsDate = new Date();
+        document.getElementById('tradingGoalStart').valueAsDate = new Date();
+        document.getElementById('saleDate').valueAsDate = new Date();
+        document.getElementById('businessJournalDate').valueAsDate = new Date();
+        document.getElementById('businessGoalStart').valueAsDate = new Date();
+
+        // ========== TRADING FUNCTIONS ==========
+
+        function addTrade() {
+            const date = document.getElementById('tradeDate').value;
+            const symbol = document.getElementById('tradeSymbol').value;
+            const entry = parseFloat(document.getElementById('tradeEntry').value);
+            const exit = parseFloat(document.getElementById('tradeExit').value);
+            const qty = parseFloat(document.getElementById('tradeQty').value);
+            const type = document.getElementById('tradeType').value;
+            const notes = document.getElementById('tradeNotes').value;
+
+            if (!date || !symbol || !entry || !exit || !qty) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            const pnl = (exit - entry) * qty;
+            DB.trades.push({ date, symbol, entry, exit, qty, type, pnl, notes, id: Date.now() });
+            saveData();
+
+            document.getElementById('tradeDate').valueAsDate = new Date();
+            document.getElementById('tradeSymbol').value = '';
+            document.getElementById('tradeEntry').value = '';
+            document.getElementById('tradeExit').value = '';
+            document.getElementById('tradeQty').value = '';
+            document.getElementById('tradeNotes').value = '';
+
+            alert('Trade logged!');
+        }
+
+        function renderTrades() {
+            const sorted = [...DB.trades].sort((a, b) => new Date(b.date) - new Date(a.date));
+            const html = sorted.map(t => {
+                const pnlClass = t.pnl >= 0 ? 'profit' : 'loss';
+                return `
+                    <div class="entry">
+                        <div class="entry-header">
+                            <div>
+                                <div style="font-weight: 600; color: #00d4ff;">${t.symbol}</div>
+                                <div class="entry-date">${new Date(t.date).toLocaleDateString()}</div>
+                            </div>
+                            <div class="entry-amount ${pnlClass}">
+                                ${t.pnl >= 0 ? '+' : ''}$${t.pnl.toFixed(2)}
+                            </div>
+                        </div>
+                        <div style="font-size: 12px; color: #7b8899; margin-bottom: 8px;">
+                            ${t.type} | Entry: $${t.entry.toFixed(2)} | Exit: $${t.exit.toFixed(2)} | Qty: ${t.qty}
+                        </div>
+                        ${t.notes ? `<div class="entry-text">${t.notes}</div>` : ''}
+                        <button class="delete-btn" onclick="deleteTrade(${t.id})">Delete</button>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('tradesList').innerHTML = html || '<div class="empty">No trades logged yet</div>';
+        }
+
+        function deleteTrade(id) {
+            DB.trades = DB.trades.filter(t => t.id !== id);
+            saveData();
+        }
+
+        function addTradingJournal() {
+            const date = document.getElementById('tradingJournalDate').value;
+            const text = document.getElementById('tradingJournalText').value;
+
+            if (!date || !text) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            DB.tradingJournal.push({ date, text, id: Date.now() });
+            saveData();
+
+            document.getElementById('tradingJournalDate').valueAsDate = new Date();
+            document.getElementById('tradingJournalText').value = '';
+
+            alert('Entry saved!');
+        }
+
+        function renderTradingJournal() {
+            const sorted = [...DB.tradingJournal].sort((a, b) => new Date(b.date) - new Date(a.date));
+            const html = sorted.map(e => `
+                <div class="entry">
+                    <div class="entry-date">${new Date(e.date).toLocaleDateString()}</div>
+                    <div class="entry-text">${e.text}</div>
+                    <button class="delete-btn" onclick="deleteTradingJournal(${e.id})">Delete</button>
+                </div>
+            `).join('');
+            document.getElementById('tradingJournalList').innerHTML = html || '<div class="empty">No entries yet</div>';
+        }
+
+        function deleteTradingJournal(id) {
+            DB.tradingJournal = DB.tradingJournal.filter(e => e.id !== id);
+            saveData();
+        }
+
+        function addTradingGoal() {
+            const title = document.getElementById('tradingGoalTitle').value;
+            const startDate = document.getElementById('tradingGoalStart').value;
+            const date = document.getElementById('tradingGoalDate').value;
+            const progress = parseInt(document.getElementById('tradingGoalProgress').value);
+            const notes = document.getElementById('tradingGoalNotes').value;
+
+            if (!title || !startDate || !date) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            DB.tradingGoals.push({ title, startDate, date, progress, notes, id: Date.now() });
+            saveData();
+
+            document.getElementById('tradingGoalTitle').value = '';
+            document.getElementById('tradingGoalStart').valueAsDate = new Date();
+            document.getElementById('tradingGoalDate').value = '';
+            document.getElementById('tradingGoalProgress').value = '0';
+            document.getElementById('tradingGoalNotes').value = '';
+
+            alert('Goal added!');
+        }
+
+        function renderTradingGoals() {
+            const sorted = [...DB.tradingGoals].sort((a, b) => new Date(a.date) - new Date(b.date));
+            const html = sorted.map(g => {
+                const startDate = new Date(g.startDate);
+                const endDate = new Date(g.date);
+                const today = new Date();
+                const totalDays = Math.max(1, (endDate - startDate) / (1000 * 60 * 60 * 24));
+                const daysPassed = Math.max(0, (today - startDate) / (1000 * 60 * 60 * 24));
+                const timePercent = Math.min(100, (daysPassed / totalDays) * 100);
+
+                return `
+                    <div class="goal-item">
+                        <div class="goal-header">
+                            <div class="goal-title">${g.title}</div>
+                        </div>
+                        <div style="font-size: 12px; color: #7b8899; margin-bottom: 8px;">
+                            ${new Date(g.startDate).toLocaleDateString()} → ${new Date(g.date).toLocaleDateString()}
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${g.progress}%"></div>
+                        </div>
+                        <div style="font-size: 12px; color: #7b8899; margin-top: 5px;">${g.progress}% complete</div>
+                        ${g.notes ? `<div style="margin-top: 8px; font-size: 13px; color: #c0c0c0;">${g.notes}</div>` : ''}
+                        <button class="delete-btn" onclick="deleteTradingGoal(${g.id})">Delete</button>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('tradingGoalsList').innerHTML = html || '<div class="empty">No goals yet</div>';
+        }
+
+        function deleteTradingGoal(id) {
+            DB.tradingGoals = DB.tradingGoals.filter(g => g.id !== id);
+            saveData();
+        }
+
+        // ========== BUSINESS FUNCTIONS ==========
+
+        function addSale() {
+            const date = document.getElementById('saleDate').value;
+            const service = document.getElementById('saleService').value;
+            const amount = parseFloat(document.getElementById('saleAmount').value);
+            const notes = document.getElementById('saleNotes').value;
+
+            if (!date || !service || !amount) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            DB.sales.push({ date, service, amount, notes, id: Date.now() });
+            saveData();
+
+            document.getElementById('saleDate').valueAsDate = new Date();
+            document.getElementById('saleService').value = '';
+            document.getElementById('saleAmount').value = '';
+            document.getElementById('saleNotes').value = '';
+
+            alert('Sale logged!');
+        }
+
+        function renderSales() {
+            const sorted = [...DB.sales].sort((a, b) => new Date(b.date) - new Date(a.date));
+            const html = sorted.map(s => `
+                <div class="entry">
+                    <div class="entry-header">
+                        <div>
+                            <div style="font-weight: 600; color: #00d4ff;">${s.service}</div>
+                            <div class="entry-date">${new Date(s.date).toLocaleDateString()}</div>
+                        </div>
+                        <div class="entry-amount profit">$${s.amount.toFixed(2)}</div>
+                    </div>
+                    ${s.notes ? `<div class="entry-text">${s.notes}</div>` : ''}
+                    <button class="delete-btn" onclick="deleteSale(${s.id})">Delete</button>
+                </div>
+            `).join('');
+            document.getElementById('salesList').innerHTML = html || '<div class="empty">No sales logged yet</div>';
+        }
+
+        function deleteSale(id) {
+            DB.sales = DB.sales.filter(s => s.id !== id);
+            saveData();
+        }
+
+        function addBusinessJournal() {
+            const date = document.getElementById('businessJournalDate').value;
+            const text = document.getElementById('businessJournalText').value;
+
+            if (!date || !text) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            DB.businessJournal.push({ date, text, id: Date.now() });
+            saveData();
+
+            document.getElementById('businessJournalDate').valueAsDate = new Date();
+            document.getElementById('businessJournalText').value = '';
+
+            alert('Entry saved!');
+        }
+
+        function renderBusinessJournal() {
+            const sorted = [...DB.businessJournal].sort((a, b) => new Date(b.date) - new Date(a.date));
+            const html = sorted.map(e => `
+                <div class="entry">
+                    <div class="entry-date">${new Date(e.date).toLocaleDateString()}</div>
+                    <div class="entry-text">${e.text}</div>
+                    <button class="delete-btn" onclick="deleteBusinessJournal(${e.id})">Delete</button>
+                </div>
+            `).join('');
+            document.getElementById('businessJournalList').innerHTML = html || '<div class="empty">No entries yet</div>';
+        }
+
+        function deleteBusinessJournal(id) {
+            DB.businessJournal = DB.businessJournal.filter(e => e.id !== id);
+            saveData();
+        }
+
+        function addBusinessGoal() {
+            const title = document.getElementById('businessGoalTitle').value;
+            const startDate = document.getElementById('businessGoalStart').value;
+            const date = document.getElementById('businessGoalDate').value;
+            const status = document.getElementById('businessGoalStatus').value;
+            const progress = parseInt(document.getElementById('businessGoalProgress').value);
+            const notes = document.getElementById('businessGoalNotes').value;
+
+            if (!title || !startDate || !date) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            DB.businessGoals.push({ title, startDate, date, status, progress, notes, id: Date.now() });
+            saveData();
+
+            document.getElementById('businessGoalTitle').value = '';
+            document.getElementById('businessGoalStart').valueAsDate = new Date();
+            document.getElementById('businessGoalDate').value = '';
+            document.getElementById('businessGoalStatus').value = 'Not Started';
+            document.getElementById('businessGoalProgress').value = '0';
+            document.getElementById('businessGoalNotes').value = '';
+
+            alert('Goal added!');
+        }
+
+        function renderBusinessGoals() {
+            const sorted = [...DB.businessGoals].sort((a, b) => new Date(a.date) - new Date(b.date));
+            const html = sorted.map(g => {
+                const startDate = new Date(g.startDate);
+                const endDate = new Date(g.date);
+                const today = new Date();
+                const totalDays = Math.max(1, (endDate - startDate) / (1000 * 60 * 60 * 24));
+                const daysPassed = Math.max(0, (today - startDate) / (1000 * 60 * 60 * 24));
+                const timePercent = Math.min(100, (daysPassed / totalDays) * 100);
+
+                return `
+                    <div class="goal-item">
+                        <div class="goal-header">
+                            <div class="goal-title">${g.title}</div>
+                            <div class="goal-status">${g.status}</div>
+                        </div>
+                        <div style="font-size: 12px; color: #7b8899; margin-bottom: 8px;">
+                            ${new Date(g.startDate).toLocaleDateString()} → ${new Date(g.date).toLocaleDateString()}
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${g.progress}%"></div>
+                        </div>
+                        <div style="font-size: 12px; color: #7b8899; margin-top: 5px;">${g.progress}% complete</div>
+                        ${g.notes ? `<div style="margin-top: 8px; font-size: 13px; color: #c0c0c0;">${g.notes}</div>` : ''}
+                        <button class="delete-btn" onclick="deleteBusinessGoal(${g.id})">Delete</button>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('businessGoalsList').innerHTML = html || '<div class="empty">No goals yet</div>';
+        }
+
+        function deleteBusinessGoal(id) {
+            DB.businessGoals = DB.businessGoals.filter(g => g.id !== id);
+            saveData();
+        }
+
+        // ========== DASHBOARDS & CHARTS ==========
+
+        function updateAllDashboards() {
+            updateTradingDashboard();
+            updateBusinessDashboard();
+        }
+
+        function updateTradingDashboard() {
+            const totalTrades = DB.trades.length;
+            const profits = DB.trades.filter(t => t.pnl > 0).length;
+            const losses = DB.trades.filter(t => t.pnl < 0).length;
+            const winRate = totalTrades > 0 ? Math.round((profits / totalTrades) * 100) : 0;
+            const totalPL = DB.trades.reduce((sum, t) => sum + t.pnl, 0);
+            const bestTrade = DB.trades.length > 0 ? Math.max(...DB.trades.map(t => t.pnl)) : 0;
+
+            document.getElementById('totalTrades').textContent = totalTrades;
+            document.getElementById('winRate').textContent = winRate + '%';
+            document.getElementById('totalPL').textContent = (totalPL >= 0 ? '+' : '') + '$' + totalPL.toFixed(2);
+            document.getElementById('bestTrade').textContent = '$' + bestTrade.toFixed(2);
+
+            updateTradingCharts();
+        }
+
+        function updateTradingCharts() {
+            // P&L by Month
+            const monthlyPL = {};
+            DB.trades.forEach(t => {
+                const monthKey = new Date(t.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short' });
+                monthlyPL[monthKey] = (monthlyPL[monthKey] || 0) + t.pnl;
+            });
+
+            const labels = Object.keys(monthlyPL).sort();
+            const data = labels.map(l => monthlyPL[l]);
+
+            const ctx = document.getElementById('tradingMonthChart')?.getContext('2d');
+            if (ctx) {
+                if (window.tradingMonthChart) window.tradingMonthChart.destroy();
+                window.tradingMonthChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'P&L',
+                            data: data,
+                            backgroundColor: data.map(v => v >= 0 ? 'rgba(0, 255, 136, 0.6)' : 'rgba(255, 107, 107, 0.6)'),
+                            borderColor: data.map(v => v >= 0 ? '#00ff88' : '#ff6b6b'),
+                            borderWidth: 1,
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: true } }
+                    }
+                });
+            }
+
+            // Win Rate
+            const winRateCtx = document.getElementById('winRateChart')?.getContext('2d');
+            if (winRateCtx && DB.trades.length > 0) {
+                const profits = DB.trades.filter(t => t.pnl > 0).length;
+                const losses = DB.trades.filter(t => t.pnl < 0).length;
+
+                if (window.winRateChart) window.winRateChart.destroy();
+                window.winRateChart = new Chart(winRateCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Wins', 'Losses'],
+                        datasets: [{
+                            data: [profits, losses],
+                            backgroundColor: ['rgba(0, 255, 136, 0.8)', 'rgba(255, 107, 107, 0.8)'],
+                            borderColor: ['#00ff88', '#ff6b6b'],
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom' } }
+                    }
+                });
+            }
+        }
+
+        function updateBusinessDashboard() {
+            const now = new Date();
+            const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+
+            const monthSales = DB.sales.filter(s => new Date(s.date) >= monthStart);
+            const monthRevenue = monthSales.reduce((sum, s) => sum + s.amount, 0);
+            const totalJobs = monthSales.length;
+            const avgJobValue = totalJobs > 0 ? monthRevenue / totalJobs : 0;
+            const activeGoals = DB.businessGoals.filter(g => g.status !== 'Complete').length;
+
+            document.getElementById('monthRevenue').textContent = '$' + monthRevenue.toLocaleString('en-US', { maximumFractionDigits: 0 });
+            document.getElementById('totalJobs').textContent = totalJobs;
+            document.getElementById('avgJobValue').textContent = '$' + avgJobValue.toFixed(0);
+            document.getElementById('activeGoals').textContent = activeGoals;
+
+            updateBusinessCharts();
+        }
+
+        function updateBusinessCharts() {
+            const now = new Date();
+            const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+
+            // Monthly chart
+            const monthSales = DB.sales.filter(s => new Date(s.date) >= monthStart);
+            const monthDays = {};
+            monthSales.forEach(s => {
+                const day = new Date(s.date).toLocaleDateString();
+                monthDays[day] = (monthDays[day] || 0) + s.amount;
+            });
+
+            const monthLabels = Object.keys(monthDays).sort();
+            const monthData = monthLabels.map(d => monthDays[d]);
+
+            const monthCtx = document.getElementById('monthChart')?.getContext('2d');
+            if (monthCtx) {
+                if (window.monthChart) window.monthChart.destroy();
+                window.monthChart = new Chart(monthCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: monthLabels,
+                        datasets: [{
+                            label: 'Daily Revenue',
+                            data: monthData,
+                            backgroundColor: 'rgba(0, 212, 255, 0.6)',
+                            borderColor: '#00d4ff',
+                            borderWidth: 1,
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: true } }
+                    }
+                });
+            }
+
+            // Weekly chart
+            const weekStart = new Date(now);
+            weekStart.setDate(now.getDate() - now.getDay());
+            const weekSales = DB.sales.filter(s => new Date(s.date) >= weekStart);
+            const weekDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            const weekData = [0, 0, 0, 0, 0, 0, 0];
+
+            weekSales.forEach(s => {
+                const day = new Date(s.date).getDay();
+                weekData[day] += s.amount;
+            });
+
+            const weekCtx = document.getElementById('weekChart')?.getContext('2d');
+            if (weekCtx) {
+                if (window.weekChart) window.weekChart.destroy();
+                window.weekChart = new Chart(weekCtx, {
+                    type: 'line',
+                    data: {
+                        labels: weekDays,
+                        datasets: [{
+                            label: 'Daily Revenue',
+                            data: weekData,
+                            borderColor: '#00d4ff',
+                            backgroundColor: 'rgba(0, 212, 255, 0.1)',
+                            borderWidth: 2,
+                            fill: true,
+                            pointRadius: 4,
+                            pointBackgroundColor: '#00d4ff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: true } }
+                    }
+                });
+            }
+        }
+
+        // Initialize
+        loadData();
+        renderTrades();
+        renderTradingJournal();
+        renderTradingGoals();
+        renderSales();
+        renderBusinessJournal();
+        renderBusinessGoals();
+        updateAllDashboards();
+    </script>
+</body>
+</html>
